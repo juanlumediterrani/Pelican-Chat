@@ -32,6 +32,9 @@ namespace PelicanChat.UI
         private Rectangle thumbBounds;
         private Rectangle newMessagesPillBounds;
         private bool isDraggingThumb;
+        private bool isDraggingContent;
+        private int lastContentY;
+        private Rectangle contentBounds;
         private int dragStartY;
         private int dragStartScrollPx;
 
@@ -78,6 +81,7 @@ namespace PelicanChat.UI
                 boxWidth - ScrollbarWidth - 16,
                 viewportHeight + 4);
 
+            contentBounds = contentArea;
             DrawClippedMessages(b, contentArea, viewState.CurrentTab, resolveVisualMessage);
 
             // Scrollbar a la derecha
@@ -194,19 +198,39 @@ namespace PelicanChat.UI
                 return true;
             }
 
+            if (contentBounds.Contains(x, y))
+            {
+                isDraggingContent = true;
+                lastContentY = y;
+                return true;
+            }
+
             return false;
+        }
+
+        public void CancelDrag()
+        {
+            isDraggingThumb = false;
+            isDraggingContent = false;
         }
 
         public void UpdateDrag(ChatViewState viewState)
         {
-            if (!isDraggingThumb)
-                return;
-
             if (Game1.input.GetMouseState().LeftButton != Microsoft.Xna.Framework.Input.ButtonState.Pressed)
             {
-                isDraggingThumb = false;
+                CancelDrag();
                 return;
             }
+
+            if (isDraggingContent)
+            {
+                int y = Game1.getMouseY();
+                viewState.ScrollBy(y - lastContentY);
+                lastContentY = y;
+            }
+
+            if (!isDraggingThumb)
+                return;
 
             int maxScroll = viewState.CurrentTab.GetMaxScrollPx(viewState.MaxVisibleHeightPx);
             int usableTrack = Math.Max(1, trackBounds.Height - thumbBounds.Height);

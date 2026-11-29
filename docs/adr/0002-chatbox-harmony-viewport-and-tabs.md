@@ -25,3 +25,7 @@ Reemplazar `Game1.chatBox` por una subclase personalizada o un menú distinto de
 
 * **Positivas:** Compatibilidad total con `Game1.chatBox?.addMessage(...)`, selector de emojis (`EmojiMenu`), historial de comandos (`Up`/`Down`), escalado UI y desactivación dinámica en caliente.
 * **Negativas:** Dependencia de la firma exacta de los métodos públicos/virtuales de `StardewValley.Menus.ChatBox` (verificada sobre 1.6.15; cualquier actualización mayor del juego requerirá verificar los parches en un *spike*).
+
+## Interacción en pantallas táctiles
+
+La barra permite recorrer las pestañas con controles laterales cuando no caben en el ancho disponible. El historial admite arrastre vertical mediante la entrada de puntero del juego, además de los controles existentes; el arrastre termina al soltar o cerrar el chat. El selector de emojis conserva sus clics nativos. La compatibilidad táctil depende de que la versión de Android traduzca el contacto a dicha entrada y requiere validación en dispositivo.

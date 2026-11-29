@@ -19,24 +19,32 @@ namespace PelicanChat.UI
         private const int TabSpacing = 4;
 
         private readonly List<(ChatChannelType Channel, Rectangle Bounds)> tabBounds = new();
+        private int firstTab;
+        private Rectangle previousBounds;
+        private Rectangle nextBounds;
 
         public void Draw(SpriteBatch b, ChatViewState viewState, int boxX, int boxTopY, int boxWidth)
         {
             tabBounds.Clear();
 
             int tabY = boxTopY - TabBarHeight + 4;
-            int cursorX = boxX + 4;
+            int cursorX = boxX + 36;
+            previousBounds = new Rectangle(boxX + 2, tabY, 30, TabBarHeight - 4);
+            nextBounds = new Rectangle(boxX + boxWidth - 32, tabY, 30, TabBarHeight - 4);
+            Utility.drawTextWithShadow(b, "<", Game1.smallFont, new Vector2(previousBounds.X + 5, previousBounds.Y + 3), Color.Brown);
+            Utility.drawTextWithShadow(b, ">", Game1.smallFont, new Vector2(nextBounds.X + 5, nextBounds.Y + 3), Color.Brown);
             SpriteFont font = Game1.smallFont;
 
-            foreach (ChatChannelType channel in ChatViewState.TabOrder)
+            for (int i = firstTab; i < ChatViewState.TabOrder.Count; i++)
             {
+                ChatChannelType channel = ChatViewState.TabOrder[i];
                 string label = GetTabLabel(channel);
                 int unread = viewState.GetTab(channel).UnreadCount;
                 string display = unread > 0 ? $"{label} ({unread})" : label;
 
                 Vector2 textSize = font.MeasureString(display);
-                int tabWidth = Math.Max(72, (int)textSize.X + 24);
-                if (cursorX + tabWidth > boxX + boxWidth - 4)
+                int tabWidth = Math.Min(Math.Max(72, (int)textSize.X + 24), Math.Max(1, boxWidth - 72));
+                if (cursorX + tabWidth > nextBounds.X)
                     break;
 
                 var rect = new Rectangle(cursorX, tabY, tabWidth, TabBarHeight - 4);
@@ -75,6 +83,12 @@ namespace PelicanChat.UI
 
         public bool TryGetClickedTab(int x, int y, out ChatChannelType channel)
         {
+            if (previousBounds.Contains(x, y) || nextBounds.Contains(x, y))
+            {
+                firstTab = Math.Clamp(firstTab + (previousBounds.Contains(x, y) ? -1 : 1), 0, ChatViewState.TabOrder.Count - 1);
+                channel = ChatChannelType.All;
+                return false;
+            }
             for (int i = 0; i < tabBounds.Count; i++)
             {
                 if (tabBounds[i].Bounds.Contains(x, y))
@@ -87,6 +101,8 @@ namespace PelicanChat.UI
             channel = ChatChannelType.All;
             return false;
         }
+
+        public bool ContainsNavigation(int x, int y) => previousBounds.Contains(x, y) || nextBounds.Contains(x, y);
 
         public static string GetTabLabel(ChatChannelType channel) => channel switch
         {

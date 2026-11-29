@@ -234,3 +234,7 @@ Cuando `PelicanChat` detecta que `Pelican4Ever.SVRTMP` no está instalado o est�
    - Solo activo en el Host (`Context.IsMainPlayer`) y desactivado por defecto (`DiscordBridgeEnabled = false`).
    - **Salida:** Envío HTTP asíncrono no bloqueante (cola en hilo de fondo) hacia `DiscordWebhookUrl` configurado en `config.json` del Host (nunca sincronizado a clientes).
    - **Entrada:** Listener HTTP loopback opcional (`127.0.0.1:<port>`) protegido por Bearer Token local para recibir mensajes de un bot/puente sin necesitar `Pelican4Ever`.
+
+### Navegación táctil del chat
+
+En anchos reducidos, los controles laterales de la barra desplazan la ventana de pestañas. El arrastre vertical del puntero sobre los mensajes desplaza el historial; se cancela al soltar o cerrar el chat. En Android este mecanismo depende de la traducción de contactos a eventos de puntero del juego.

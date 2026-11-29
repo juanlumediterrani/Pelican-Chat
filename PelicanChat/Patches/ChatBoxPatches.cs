@@ -238,19 +238,23 @@ namespace PelicanChat.Patches
 
         private static bool Prefix_ReceiveLeftClick(ChatBox __instance, int x, int y)
         {
-            if (!__instance.chatBox.Selected)
+            if (!__instance.chatBox.Selected || __instance.choosingEmoji)
                 return true;
 
             ModContext? ctx = ModContext.Current;
             if (ctx == null)
                 return true;
 
+            bool navigationClick = TabBar.ContainsNavigation(x, y);
             if (TabBar.TryGetClickedTab(x, y, out ChatChannelType clickedTab))
             {
                 ctx.ViewState.SelectTab(clickedTab);
                 Game1.playSound("smallSelect");
                 return false;
             }
+
+            if (navigationClick)
+                return false;
 
             if (ScrollRenderer.HandleLeftClick(x, y, ctx.ViewState))
                 return false;
@@ -334,6 +338,8 @@ namespace PelicanChat.Patches
             ctx.ViewState.TickFadeTimers(__instance.chatBox.Selected);
             if (__instance.chatBox.Selected)
                 ScrollRenderer.UpdateDrag(ctx.ViewState);
+            else
+                ScrollRenderer.CancelDrag();
         }
 
         private static bool Prefix_Draw(ChatBox __instance, SpriteBatch b)
