@@ -32,7 +32,11 @@
   dotnet build PelicanChat.sln -p:EnableModDeploy=false -p:EnableModZip=false
   dotnet test PelicanChat.sln -p:EnableModDeploy=false -p:EnableModZip=false
   ```
-- **Gobernanza corporativa (`Niu D'Ocells`):** ERPNext es la fuente viva de tareas de empresa (`DEC-0001`, `PROJ-0005`), los zips de release se depositan exclusivamente en `~/Documentos/Niu D'Ocells/produccio/` (`DEC-0002`), y **Yuki** sustituye a Putre como operador runtime/Discord en AWS (`DEC-0004`).
+- **Gobernanza corporativa (`Niu D'Ocells`):** ERPNext es la fuente viva de tareas de empresa (`DEC-0001`, `PROJ-0005`), la copia interna de los zips de release se deposita en `~/Documentos/Niu D'Ocells/produccio/` (`DEC-0002`), y **Yuki** sustituye a Putre como operador runtime/Discord en AWS (`DEC-0004`).
+- **Release compilada al subir la versión en `main`:** cada incremento de `Version` en `PelicanChat/manifest.json` integrado en `main` se cierra con una **GitHub Release publicada en este repositorio**, con el ZIP compilado del mod como archivo adjunto. Un merge que no suba esa versión no dispara una release.
+  - Compila en configuración Release desde el commit exacto de `main` que contiene esa versión, en una copia limpia, con las dependencias compatibles y sin instalar el mod automáticamente. Pasa las pruebas del repositorio y comprueba que ese ZIP carga en SMAPI en una partida de prueba aislada. No uses la partida de producción para esa comprobación.
+  - Usa la etiqueta de esa versión según la convención del repo y verifica que apunta al commit probado. Si ya existe, no la muevas. Publica el mismo ZIP que se probó, no una recompilación, y comprueba que el SHA-256 del archivo en GitHub coincide. Un tag, un borrador o el ZIP automático de código fuente no cuentan como release terminada.
+  - Si falta alguna prueba o el permiso de publicación, deja la release pendiente e indica el motivo. Publicar en GitHub no despliega el mod.
 
 ---
 
